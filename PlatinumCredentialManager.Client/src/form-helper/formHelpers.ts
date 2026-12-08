@@ -60,7 +60,7 @@ export function ruleHelper(action: FormAction): Rule[] {
   return RULES[action] ?? [];
 }
 
-export function inputHelper(action: FormAction, allCategories: CategoryListItem[], currentEntries: CurrentEntries | undefined, categoryId: number | string) {
+export function inputHelper(action: FormAction, allCategories: CategoryListItem[], currentEntries: CurrentEntries | undefined, categoryId: number | string | null) {
   const credentialArray = [
         {
           key: "ServiceName",
@@ -87,22 +87,6 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           id: 'password'
         },
   ];
-
-  let categoryOptions: Input = {
-      key: "categoryId",
-      label: "Category",
-      type: "select",
-      value: categoryId,
-      id: 'categoryId'
-  };
-
-  if (action === "edit-credential"){
-    categoryOptions.options = allCategories.map((category: CategoryListItem): SelectOption => ({
-      label: category.categoryName,
-      id: String(category.id),
-      selected: categoryId === category.id
-    }));
-  }
     
   switch (action) {
     case "create-category":
@@ -118,7 +102,23 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
         },
       ];
     case "edit-credential":
-      return [categoryOptions, ...credentialArray];
+      let categoryOptions: Input;
+      if (categoryId) {
+        categoryOptions = {
+            key: "categoryId",
+            label: "Category",
+            type: "select",
+            value: categoryId,
+            id: 'categoryId',
+              options: allCategories.map((category: CategoryListItem): SelectOption => ({
+              label: category.categoryName,
+              id: String(category.id),
+              selected: categoryId === category.id}))
+        };
+        return [categoryOptions, ...credentialArray];
+      } else {
+        return [];
+      }
     case "create-credential":
       return credentialArray;
     case "allCredentials":

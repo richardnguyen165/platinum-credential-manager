@@ -56,7 +56,8 @@ import { useToast } from "vue-toastification";
 import { filterImportCSVResponse, type ImportCSVViolation } from "@/csv/filterImportCSVResponse.js";
 import { descriptionHelper, inputHelper, ruleHelper, titleHelper } from "@/form-helper/formHelpers.js";
 import type { FormAction } from "@/types/formType.js";
-import type { SearchQuery, ServiceCall } from "@/types/requestType.js";
+import type { CategoryForm, CredentialForm, SearchQuery, ServiceCall } from "@/types/requestType.js";
+import type { CategoryListItem } from "@/types/responseType.js";
 
 const { show, action, currentEntries, query } = defineProps<{
   show: boolean,
@@ -67,7 +68,7 @@ const { show, action, currentEntries, query } = defineProps<{
 const emit = defineEmits(["close", "rerun"]);
 
 let errorMessage = ref("");
-let allCategories = ref([]);
+let allCategories = ref<CategoryListItem[]>([]);
 const categoryId = inject(categoryIdKey, null);
 let canClose = ref(false);
 let allCSVRuleViolationInfo = ref<ImportCSVViolation | undefined>();
@@ -84,24 +85,38 @@ const rules = computed(() => ruleHelper(action));
 watch(() => show, async () => {
   errorMessage.value = "";
   if (action === 'edit-credential'){
-    const { data } = await getCategories();
-    allCategories.value = data;
+    const response = await getCategories();
+    if (response == null) {
+      allCategories.value = [];
+    } else {
+      if (response.valid) {
+        allCategories.value = response.data;
+      } else {
+        allCategories.value = [];
+      }
+    }
   } else {
     allCategories.value = [];
   }
 })
 
-async function emitHelper(payload = {}, id = null) {
+async function emitHelper(payload:  CredentialForm | CategoryForm | File | Record<string, unknown>, id: number | null) {
+
   canClose.value = false;
   let response, reparsedPayload;
+  let servicePayload: ServiceCall;
 
   switch(action){
+    
     case "edit-category":
     case "edit-credential":
     case "allCredentials":
-      reparsedPayload = {
-        id,
-        "data": payload
+      servicePayload = {
+        action,
+        payload: {
+          id,
+          "data": payload
+        }
       }
       break;
     case "allCategories":
@@ -116,12 +131,7 @@ async function emitHelper(payload = {}, id = null) {
     default:
       reparsedPayload = {...payload};
   }
-
-  const servicePayload: ServiceCall = {
-    action,
-    payload: reparsedPayload
-  }
-
+  
   switch (action) {
     case "create-category":
     case "create-credential":
