@@ -51,3 +51,16 @@ export type ServiceCall =
 export type ImportCategories = File;
 
 export type ImportCredentials = File;
+
+// Type Guards
+
+export function isCategoryForm(value: unknown): value is CategoryForm {
+    return typeof value === "object" && value !== null 
+    && typeof (value as any).CategoryName === "string";
+}
+
+export function isCredentialForm(value: unknown): value is CredentialForm {
+    return typeof value === "object" && value !== null 
+    && typeof (value as any).ServiceName === "string"
+    && typeof (value as any).Username === "string" 
+}

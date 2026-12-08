@@ -56,8 +56,9 @@ import { useToast } from "vue-toastification";
 import { filterImportCSVResponse, type ImportCSVViolation } from "@/csv/filterImportCSVResponse.js";
 import { descriptionHelper, inputHelper, ruleHelper, titleHelper } from "@/form-helper/formHelpers.js";
 import type { FormAction } from "@/types/formType.js";
-import type { CategoryForm, CredentialForm, SearchQuery, ServiceCall } from "@/types/requestType.js";
+import { isCategoryForm, isCredentialForm, type CategoryForm, type CredentialForm, type SearchQuery, type ServiceCall } from "@/types/requestType.js";
 import type { CategoryListItem } from "@/types/responseType.js";
+import { servicesVersion } from "typescript";
 
 const { show, action, currentEntries, query } = defineProps<{
   show: boolean,
@@ -107,39 +108,114 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
   let servicePayload: ServiceCall;
 
   switch(action){
-    
     case "edit-category":
+      if (id == undefined) return;
+
+      if (isCategoryForm(payload)){
+        servicePayload = {
+          action,
+          payload: {
+            id,
+            "data": payload
+          }
+        }
+      } else {
+        return;
+      }
+
+      break;
     case "edit-credential":
+      if (id == undefined) return;
+      
+      if (isCredentialForm(payload)){
+        servicePayload = {
+          action,
+          payload: {
+            id,
+            "data": payload
+          }
+        }
+      } else {
+        return;
+      }
+
+      break;
     case "allCredentials":
+      if (id == undefined) return;
+
+      if (payload instanceof File){
+        servicePayload = {
+          action,
+          payload: {
+            id,
+            "data": payload
+          }
+        }
+      } else {
+        return;
+      }
+      break;
+    case "allCategories":
+      if (payload instanceof File){
+        servicePayload = {
+          action,
+          payload
+        }
+      } else {
+        return;
+      }
+      break;
+    case "delete-category":
+    case "delete-credential":
+      if (id == undefined) return;
+
       servicePayload = {
         action,
         payload: {
           id,
-          "data": payload
         }
       }
       break;
-    case "allCategories":
-      reparsedPayload = payload;
+    case "create-category":
+      if (isCategoryForm(payload)){
+        servicePayload = {
+          action,
+          payload
+        }
+      } else {
+        return;
+      }
       break;
-    case "delete-category":
-    case "delete-credential":
-      reparsedPayload = {
-        id
+    case "create-credential":
+      if (isCredentialForm(payload)){
+        servicePayload = {
+          action,
+          payload
+        }
+      } else {
+        return;
       }
       break;
     default:
-      reparsedPayload = {...payload};
+      // servicePayload = {
+      //   action,
+      //   payload
+      // }
+      return;
   }
-  
+
   switch (action) {
     case "create-category":
     case "create-credential":
     case "edit-category":
       response = await serviceHandler(servicePayload);
       canClose.value = response.valid;
-      if (!canClose.value) {
-        errorMessage.value=`${response.data?.title}: ${response.data?.detail}`
+      if (!response.valid) {
+        if (response?.data){
+          errorMessage.value=`${response.data.title}: ${response.data?.detail}`
+        } else {
+          errorMessage.value="Error: Cannot conduct action";
+        }
         useToast().error(errorMessage.value);
       } else {
         toastSuccessHelper(action);
@@ -147,13 +223,17 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       break;
     case "allCategories":
     case "allCredentials":
-      response = await serviceHandler(payload);
+      response = await serviceHandler(servicePayload);
       canClose.value = response.valid;
-      if (!canClose.value) {
+      if (!response.value) {
         useToast().error("Invalid CSV import!");
-        errorMessage.value=`Please read the following details below to determine fixes to your CSV`;
-        const allErrorCounts = filterImportCSVResponse(action, response.data.extensions);
-        allCSVRuleViolationInfo.value = allErrorCounts;
+        if (response?.data){
+          errorMessage.value=`Please read the following details below to determine fixes to your CSV`;
+          const allErrorCounts = filterImportCSVResponse(action, response.data.extensions);
+          allCSVRuleViolationInfo.value = allErrorCounts;
+        } else {
+
+        }
       } else {
         toastSuccessHelper(action);
       }
