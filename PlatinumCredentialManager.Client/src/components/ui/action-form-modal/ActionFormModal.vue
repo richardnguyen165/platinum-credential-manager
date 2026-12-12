@@ -149,22 +149,26 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         useToast().error(errorMessage.value);
       }
 
-      if (canClose.value &&  id !== categoryId){
-        toastSuccessHelper(action);
-        if (query){
-          router.push({
-            path: credentialPath(
-              id,
-              servicePayload.payload.data.categoryId
-            ),
-            query: parsePayload(query)
-          });
-        } else{
-          router.replace(credentialPath(id, servicePayload.payload.data.categoryId));
+      if (canClose.value) {
+        if (servicePayload.payload.data.categoryId !== categoryId){
+          toastSuccessHelper(action);
+          if (query){
+            router.push({
+              path: credentialPath(
+                id,
+                servicePayload.payload.data.categoryId
+              ),
+              query: parsePayload(query)
+            });
+          } else{
+            router.replace(credentialPath(id, servicePayload.payload.data.categoryId));
+          }
+        } else {
+          emit("rerun");
         }
       }
 
-      break;
+      return;
     case "allCredentials":
       if (id == undefined) return;
 
@@ -310,9 +314,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       return
   }
 
-  // All the other cases do not return, so they run emit regardless
-  // Cannot put rerun in Category.vue because it would not reload the page before closing the modal
-  if ((action !== "edit-credential" && canClose.value) || (action === "edit-credential" && reparsedPayload.data.categoryId === categoryId && canClose.value)) emit("rerun");
+  if (canClose.value) emit("rerun");
 }
 
 function toastSuccessHelper(action: FormAction) {

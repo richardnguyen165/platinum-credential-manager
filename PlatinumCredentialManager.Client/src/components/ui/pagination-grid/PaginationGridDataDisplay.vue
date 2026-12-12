@@ -64,7 +64,7 @@ import { categoryIdKey } from '@/types/injectionKeys.js';
 import type { CredentialSearchResult } from '@/types/responseType.js';
 import { parsePayload } from '@/utils/parsePayload.js';
 import { ref, inject, computed, type ComputedRef } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 // for credential
 
@@ -77,7 +77,6 @@ const credential: ComputedRef<CurrentEntries | undefined> = computed(() =>
 );
 
 const router = useRouter();
-const route = useRoute();
 
 const showPassword = ref(false);
 
