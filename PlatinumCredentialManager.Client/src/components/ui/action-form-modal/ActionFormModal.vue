@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, inject } from "vue";
 import { categoryIdKey } from "@/types/injectionKeys.js";
-import { useRouter, useRoute } from "vue-router";
+import { useRouter } from "vue-router";
 import BaseModal from "@/components/ui/base-modal/BaseModal.vue";
 
 import {
@@ -58,7 +58,6 @@ import { descriptionHelper, inputHelper, ruleHelper, titleHelper } from "@/form-
 import type { FormAction } from "@/types/formType.js";
 import { isCategoryForm, isCredentialForm, type CategoryForm, type CredentialForm, type SearchQuery, type ServiceCall } from "@/types/requestType.js";
 import type { CategoryListItem } from "@/types/responseType.js";
-import { useUserId } from "@/composables/useUserId.js";
 
 const { show, action, currentEntries, query } = defineProps<{
   show: boolean,
@@ -71,7 +70,6 @@ const emit = defineEmits(["close", "rerun"]);
 let errorMessage = ref("");
 let allCategories = ref<CategoryListItem[]>([]);
 const categoryId = inject(categoryIdKey, null);
-const userId = useUserId();
 let canClose = ref(false);
 let allCSVRuleViolationInfo = ref<ImportCSVViolation | undefined>();
 
@@ -157,13 +155,12 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
           router.push({
             path: credentialPath(
               id,
-              servicePayload.payload.data.categoryId,
-              userId.value!,
+              servicePayload.payload.data.categoryId
             ),
             query: parsePayload(query)
           });
         } else{
-          router.replace(credentialPath(id, servicePayload.payload.data.categoryId, userId.value!));
+          router.replace(credentialPath(id, servicePayload.payload.data.categoryId));
         }
       }
 
@@ -213,7 +210,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         useToast().error(errorMessage.value);
       } else {
         toastSuccessHelper(action);
-        router.push(categoriesPath(userId.value!.toString()));
+        router.push(categoriesPath());
       }
       return;
 
@@ -239,11 +236,11 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         toastSuccessHelper(action);
         if (JSON.stringify(query) !== JSON.stringify({})) {
           router.push({
-            path: searchUpPath(userId.value!.toString()),
+            path: searchUpPath(),
             query: parsePayload(query!)
           });
         } else {
-          router.push(categoryPath(categoryId!, userId.value!));
+          router.push(categoryPath(categoryId!));
         }
       }
       return;

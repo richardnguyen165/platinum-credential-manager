@@ -79,7 +79,6 @@ const credential: ComputedRef<CurrentEntries | undefined> = computed(() =>
 const router = useRouter();
 const route = useRoute();
 
-const userId = ref(Number(route.params.user_id));
 const showPassword = ref(false);
 
 const injectedCategoryId = inject(categoryIdKey);
@@ -90,7 +89,7 @@ const categoryId: number = injectedCategoryId;
 
 // When in category
 async function redirectCredential(credentialId: string) {
-  await router.push(credentialPath(credentialId, categoryId, userId.value));
+  await router.push(credentialPath(credentialId, categoryId));
 }
 
 // When in searchup of categories
@@ -100,8 +99,7 @@ async function redirectCredentialQuery(credential: CredentialSearchResult) {
     await router.push({
       path: credentialPath(
         credential.credentialId,
-        credential.categoryId,
-        userId.value,
+        credential.categoryId
       ),
       query: parsePayload(grid.params),
     });
@@ -110,6 +108,6 @@ async function redirectCredentialQuery(credential: CredentialSearchResult) {
 
 // When in credentials of a category
 async function redirectToCredentialsOfCategory(categoryIdSpecific: string) {
-  await router.push(categoryPath(categoryIdSpecific, userId.value));
+  await router.push(categoryPath(categoryIdSpecific));
 }
 </script>

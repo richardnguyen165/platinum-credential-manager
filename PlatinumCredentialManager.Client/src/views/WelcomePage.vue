@@ -17,7 +17,7 @@
 
     // If userId in authState is defined (meaning successful request), redirect to user's homepage
     watch(() => authState.userId, (userId: number | null) => {
-        if (userId) router.push(homepagePath(userId))
+        if (userId) router.push(homepagePath())
     }, { immediate: true })
 
     // Redirects

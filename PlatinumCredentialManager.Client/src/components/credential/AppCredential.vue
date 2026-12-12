@@ -55,7 +55,6 @@ const route = useRoute();
 const isLoading = ref(true);
 const successfullyLoaded = ref(true);
 const errorMessage = ref("");
-const userId = ref(Number(route.params.user_id));
 const categoryId = ref(Number(route.params.category_id));
 const credentialId = ref(Number(route.params.cred_id));
 const currentEntries: Reactive<CurrentEntries> = reactive({});
@@ -67,9 +66,9 @@ watch(() => categoryId.value, credentialLoaderHelper);
 
 function goBackPrevious() {
   if (Object.keys(query).length > 0) {
-    router.push({ path: searchUpPath(userId.value), query });
+    router.push({ path: searchUpPath(), query });
   } else {
-    router.push(categoryPath(categoryId.value, userId.value));
+    router.push(categoryPath(categoryId.value));
   }
 }
 

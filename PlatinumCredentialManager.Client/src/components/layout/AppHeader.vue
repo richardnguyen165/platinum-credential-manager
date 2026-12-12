@@ -17,9 +17,8 @@ import useAuth from "@/composables/useAuth.js";
 
 import { homePath, categoriesPath, searchUpPath } from "@/router/routes.js";
 import type { RedirectParam } from "@/types/headerType.js";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 
-const route = useRoute();
 const router = useRouter();
 
 const { logout } = useAuth();
@@ -27,14 +26,12 @@ const { logout } = useAuth();
 function executeRedirect(redirectParam: RedirectParam) {
   let newRoute = null;
 
-  const user_id = Array.isArray(route.params.user_id) ? route.params.user_id[0] : route.params.user_id;
-
   switch (redirectParam) {
     case "categories":
-      newRoute = categoriesPath(user_id);
+      newRoute = categoriesPath();
       break;
     case "search":
-      newRoute = searchUpPath(user_id);
+      newRoute = searchUpPath();
       break;
     default:
       newRoute = homePath();

@@ -54,14 +54,13 @@ const isLoading = ref(true);
 const successfullyLoaded = ref(true);
 const errorMessage = ref("");
 const categoryId = ref(Number(route.params.category_id));
-const userId = ref(Number(route.params.user_id));
 const currentEntries = reactive<CategoryForm>({ CategoryName: "" });
 
 provide(categoryIdKey, Number(route.params.category_id));
 provide(credentialIdKey, null);
 
 async function redirectBackToAllCategories() {
-  await router.push(categoriesPath(userId.value));
+  await router.push(categoriesPath());
 }
 
 async function loaderHelper() {
