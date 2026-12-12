@@ -58,7 +58,7 @@ import { descriptionHelper, inputHelper, ruleHelper, titleHelper } from "@/form-
 import type { FormAction } from "@/types/formType.js";
 import { isCategoryForm, isCredentialForm, type CategoryForm, type CredentialForm, type SearchQuery, type ServiceCall } from "@/types/requestType.js";
 import type { CategoryListItem } from "@/types/responseType.js";
-import { servicesVersion } from "typescript";
+import { useUserId } from "@/composables/useUserId.js";
 
 const { show, action, currentEntries, query } = defineProps<{
   show: boolean,
@@ -71,11 +71,11 @@ const emit = defineEmits(["close", "rerun"]);
 let errorMessage = ref("");
 let allCategories = ref<CategoryListItem[]>([]);
 const categoryId = inject(categoryIdKey, null);
+const userId = useUserId();
 let canClose = ref(false);
 let allCSVRuleViolationInfo = ref<ImportCSVViolation | undefined>();
 
 const router = useRouter();
-const route = useRoute();
 
 // Since action changes we need computed
 const title = computed(() => titleHelper(action));
@@ -104,7 +104,7 @@ watch(() => show, async () => {
 async function emitHelper(payload:  CredentialForm | CategoryForm | File | Record<string, unknown>, id: number | null) {
 
   canClose.value = false;
-  let response, reparsedPayload;
+  let response;
   let servicePayload: ServiceCall;
 
   switch(action){
@@ -139,6 +139,34 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         return;
       }
 
+      response = await serviceHandler(servicePayload);
+      canClose.value = response.valid;
+      if (!response.valid) {
+        if (response?.data){
+          errorMessage.value=`${response.data.title}: ${response.data.detail}`
+        }
+        else {
+          errorMessage.value = 'Error: Cannot conduct action.'
+        }
+        useToast().error(errorMessage.value);
+      }
+
+      if (canClose.value &&  id !== categoryId){
+        toastSuccessHelper(action);
+        if (query){
+          router.push({
+            path: credentialPath(
+              id,
+              servicePayload.payload.data.categoryId,
+              userId.value!,
+            ),
+            query: parsePayload(query)
+          });
+        } else{
+          router.replace(credentialPath(id, servicePayload.payload.data.categoryId, userId.value!));
+        }
+      }
+
       break;
     case "allCredentials":
       if (id == undefined) return;
@@ -166,6 +194,29 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       }
       break;
     case "delete-category":
+      if (id == undefined) return;
+
+      servicePayload = {
+        action,
+        payload: {
+          id,
+        }
+      }
+
+      response = await serviceHandler(servicePayload);
+      if (!response.valid) {
+        if (response?.data){
+          errorMessage.value=`${response.data.title}: ${response.data.detail}`
+        } else {
+          errorMessage.value = 'Error: Cannot conduct action.'
+        }
+        useToast().error(errorMessage.value);
+      } else {
+        toastSuccessHelper(action);
+        router.push(categoriesPath(userId.value!.toString()));
+      }
+      return;
+
     case "delete-credential":
       if (id == undefined) return;
 
@@ -175,7 +226,27 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
           id,
         }
       }
-      break;
+
+      response = await serviceHandler(servicePayload);
+      if (!response.valid) {
+        if (response.data){
+          errorMessage.value=`${response.data.title}: ${response.data.detail}`
+        } else {
+          errorMessage.value = 'Error: Cannot conduct action.'
+        }
+        useToast().error(errorMessage.value);
+      } else {
+        toastSuccessHelper(action);
+        if (JSON.stringify(query) !== JSON.stringify({})) {
+          router.push({
+            path: searchUpPath(userId.value!.toString()),
+            query: parsePayload(query!)
+          });
+        } else {
+          router.push(categoryPath(categoryId!, userId.value!));
+        }
+      }
+      return;
     case "create-category":
       if (isCategoryForm(payload)){
         servicePayload = {
@@ -197,14 +268,12 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       }
       break;
     default:
-      // servicePayload = {
-      //   action,
-      //   payload
-      // }
+      console.error(`Unknown form action ${action}`);
+      useToast().error("Error in form: Unknown form action");
       return;
   }
 
-  switch (action) {
+  switch (servicePayload.action) {
     case "create-category":
     case "create-credential":
     case "edit-category":
@@ -225,69 +294,19 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
     case "allCredentials":
       response = await serviceHandler(servicePayload);
       canClose.value = response.valid;
-      if (!response.value) {
+      if (!response.valid) {
         useToast().error("Invalid CSV import!");
         if (response?.data){
           errorMessage.value=`Please read the following details below to determine fixes to your CSV`;
-          const allErrorCounts = filterImportCSVResponse(action, response.data.extensions);
+          const allErrorCounts = filterImportCSVResponse(servicePayload.action, response.data.extensions);
           allCSVRuleViolationInfo.value = allErrorCounts;
         } else {
-
+          errorMessage.value=`Error: Cannot conduct action. Please reimport CSV`;
         }
       } else {
         toastSuccessHelper(action);
       }
       break;
-    case "delete-category":
-      response = await serviceHandler(payload);
-      if (!response.valid) {
-        errorMessage.value=`${response.data.title}: ${response.data.detail}`
-        useToast().error(errorMessage.value);
-      } else {
-        toastSuccessHelper(action);
-        router.push(categoriesPath(route.params.user_id));
-      }
-      return
-    case "edit-credential":
-      response = await serviceHandler(payload);
-      canClose.value = response.valid;
-      if (!canClose.value) {
-        errorMessage.value=`${response.data.title}: ${response.data.detail}`
-        useToast().error(errorMessage.value);
-      }
-      if (canClose.value && reparsedPayload.data.categoryId !== categoryId){
-        toastSuccessHelper(action);
-        if (query){
-          router.push({
-            path: credentialPath(
-              id,
-              reparsedPayload.data.categoryId,
-              route.params.user_id,
-            ),
-            query: parsePayload(query)
-          });
-        } else  {
-          router.replace(credentialPath(id, reparsedPayload.data.categoryId, route.params.user_id));
-        }
-      }
-      break;
-    case "delete-credential":
-      response = await serviceHandler(payload);
-      if (!response.valid) {
-        errorMessage.value=`${response.data.title}: ${response.data.detail}`
-        useToast().error(errorMessage.value);
-      } else {
-        toastSuccessHelper(action);
-        if (JSON.stringify(query) !== JSON.stringify({})) {
-          router.push({
-            path: searchUpPath(route.params.user_id),
-            query: parsePayload(query)
-          });
-        } else {
-          router.push(categoryPath(categoryId, route.params.user_id));
-        }
-      }
-      return;
     default:
       console.error(`Unknown form action ${action}`);
       useToast().error("Error in form: Unknown form action");

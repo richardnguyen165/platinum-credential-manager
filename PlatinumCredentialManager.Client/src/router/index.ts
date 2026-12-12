@@ -23,10 +23,12 @@ const router: Router = createRouter({
 });
 
 // router guard
-router.beforeEach((to: RouteLocationNormalizedGeneric) => {
+router.beforeEach(async (to: RouteLocationNormalizedGeneric) => {
   if (to.meta.requiresAuth && !keycloak.authenticated) {
-      keycloak.login()
+    keycloak.login()
+    return false;
   }
+  return true;
 });
 
 export default router;
