@@ -3,7 +3,7 @@ import { ref, type Ref } from "vue"
 
 export const useModal = () => {
 
-    const action: Ref<FormAction, FormAction> = ref('');
+    const action: Ref<FormAction | undefined> = ref(undefined);
     const showModal = ref(false);
 
     function createModal(modalAction: FormAction){

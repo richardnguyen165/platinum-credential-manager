@@ -60,8 +60,8 @@ export function ruleHelper(action: FormAction): Rule[] {
   return RULES[action] ?? [];
 }
 
-export function inputHelper(action: FormAction, allCategories: CategoryListItem[], currentEntries: CurrentEntries | undefined, categoryId: number | string | null) {
-  const credentialArray = [
+export function inputHelper(action: FormAction, allCategories: CategoryListItem[], currentEntries: CurrentEntries | undefined, categoryId: number | string | null): Input[] {
+  const credentialArray: Input[] = [
         {
           key: "ServiceName",
           label: "Service Name",

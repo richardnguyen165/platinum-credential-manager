@@ -16,6 +16,7 @@
       @rerun="credentialLoaderHelper"
     />
     <ActionFormModal
+      v-if="action != undefined"
       :show="showModal"
       :action="action"
       :currentEntries="currentEntries"
@@ -40,14 +41,12 @@ import { useToast } from 'vue-toastification'
 import { categoryPath, searchUpPath } from "@/router/routes.js";
 import { useModal } from "@/composables/useModal.js";
 import { serviceHandler } from "@/services/serviceHandler.js";
-import type { ServiceCall } from "@/types/requestType.js";
+import type { ServiceCall, SearchQuery } from "@/types/requestType.js";
 import type { CurrentEntries } from "@/types/formType.js";
 
 const { showModal, action, createModal, closeModal } = useModal();
 
-const { query } = defineProps({
-  query: { type: Object, required: true },
-});
+const { query } = defineProps<{ query: SearchQuery }>()
 
 const router = useRouter();
 const route = useRoute();

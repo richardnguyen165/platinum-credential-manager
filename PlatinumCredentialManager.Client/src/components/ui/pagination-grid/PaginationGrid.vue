@@ -22,7 +22,7 @@
   />
 
   <ActionFormModal
-    v-if="grid.location === 'allCategories' || grid.location === 'allCredentials'"
+    v-if="(grid.location === 'allCategories' || grid.location === 'allCredentials') && action != undefined"
     :show="showModal"
     :action="action"
     @close="closeModal"

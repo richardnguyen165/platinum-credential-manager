@@ -26,7 +26,7 @@
         <p>{{ errorMessage }}</p>
       </template>
 
-      <template #modal-csv-error-count v-if="(action === 'allCategories' || action === 'allCredentials') && JSON.stringify(allCSVRuleViolationInfo) !== JSON.stringify({})">
+      <template #modal-csv-error-count v-if="(action === 'allCategories' || action === 'allCredentials') && allCSVRuleViolationInfo != undefined && JSON.stringify(allCSVRuleViolationInfo) !== JSON.stringify({})">
         <p v-if="allCSVRuleViolationInfo['type'] === 'file'">Please fix the file errors before re-submitting!</p>
         <p v-else-if="allCSVRuleViolationInfo['type'] === 'header'">Please correct the header errors (adding, removing, or spelling correctly) before re-submitting!</p>
         <p v-else>Please make sure that each credential is inputted correctly!</p>

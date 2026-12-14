@@ -91,7 +91,7 @@ import { cleanAppSearchUpQuery } from "@/utils/cleanAppSearchUpQuery.js";
 
 const router = useRouter();
 const route = useRoute(); // for query parameters
-const data: Partial<SearchQuery> = reactive({
+const data: SearchQuery = reactive({
   CategoryName: "",
   ServiceName: "",
   UserDateChoice: "lastSevenDays",

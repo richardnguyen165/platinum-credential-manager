@@ -16,6 +16,7 @@
       @rerun="categoryLoaderHelper"
     />
     <ActionFormModal
+      v-if="action != undefined"
       :show="showModal"
       :action="action"
       @close="closeModal"

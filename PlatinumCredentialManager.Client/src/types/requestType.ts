@@ -10,9 +10,9 @@ export interface CategoryForm {
     categoryId?: number
 }
 
-export interface SearchQuery {
+export type SearchQuery = {
     CreateUpdateChoice: "Create" | "Update",
-    UserDateChoice: "lastSevenDays" | "lastThirtyDays" | "lastYear" | "boundedByDates",
+    UserDateChoice: "lastSevenDays" | "lastThirtyDays" | "lastYear" | "boundedByDates" | "noBounds",
     CategoryName: string,
     ServiceName: string,
     StartDate: string | null,

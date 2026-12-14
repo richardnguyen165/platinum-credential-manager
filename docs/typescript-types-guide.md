@@ -457,6 +457,7 @@ Every entry here is a real error from converting the client to TypeScript. The e
 | `TS2554` | Expected 1 arguments, but got 5 | A signature changed and a caller was missed |
 | `TS2693` | `X` only refers to a type, but is being used as a value here | An interface or type alias in a value position (6.3) |
 | `TS2696` | The `Object` type is assignable to very few other types | Capital-`O` `Object` used as a type (6.2) |
+| `TS2740` | Type `X` is missing the following properties from type `Y` | A `Record<string, any>` or `Object` prop against a type with required keys (6.8); or an interface where an index signature is wanted (6.14) |
 | `TS2739` | Type `{...}` is missing the following properties from type `{...}` | A `Record<Union, V>` lost exhaustiveness because the union gained members (6.13) |
 | `TS2741` | Property `x` is missing in type ... but required | A type gained a field the real data does not have (6.4) |
 | `TS7006` | Parameter implicitly has an `any` type | Untyped function parameter |
@@ -822,7 +823,55 @@ The cost is a nullable prop, and it is paid where it belongs: guard the render s
 
 ---
 
-### 6.14 Workflow
+### 6.14 Interfaces do not get an implicit index signature
+
+```
+Type 'SearchQuery' is not assignable to type 'LocationQueryRaw'.
+  Index signature for type 'string' is missing in type 'SearchQuery'.
+```
+
+From `AppCredential.vue`, handing the search params back to the router:
+
+```ts
+router.push({ path: searchUpPath(), query });   // query: SearchQuery
+```
+
+`LocationQueryRaw` is an **index-signature type** — "any string key maps to a query value":
+
+```ts
+type LocationQueryRaw = Record<string | number, LocationQueryValueRaw | LocationQueryValueRaw[]>;
+```
+
+To assign something to that, TypeScript has to know the source has *no keys outside* the pattern. Whether it can know that depends on one keyword:
+
+- A **type alias** describes a closed set of keys. TypeScript can see all of them, so it grants an **implicit index signature**.
+- An **interface** is open to declaration merging — any file may reopen `interface SearchQuery` and add a property. TypeScript cannot prove the key set, so it refuses.
+
+That is the entire difference. Nothing about the properties changed.
+
+```ts
+interface SearchQuery { ServiceName: string }          // not assignable
+type SearchQuery = { ServiceName: string }             // assignable
+```
+
+It also explains an asymmetry that looks arbitrary from the error messages alone:
+
+| Passed to the router | Result | Why |
+|---|---|---|
+| `Partial<SearchQuery>` | works | `Partial<T>` is a *mapped* type, which produces an alias — closed |
+| `Record<string, string>` | works | alias, closed |
+| `SearchQuery` (interface) | `TS2740` | open to merging |
+| `SearchQuery` (type alias) | works | closed |
+
+`AppSearchup.vue` passed `Partial<SearchQuery>` and never hit this. `AppCredential.vue` passed the bare interface and did.
+
+**The rule:** declare data shapes with `type`, not `interface`, when they cross a library boundary — the router, `JSON.stringify` wrappers, anything typed with `Record`. Reserve `interface` for shapes you intend to extend. This is the exception to "almost interchangeable" in 2.2.
+
+The escape hatch is wrapping at the call site (`parsePayload(query)`), but that is a cast with extra steps: it buys assignability without making the keys any more knowable.
+
+---
+
+### 6.15 Workflow
 
 - `npm run type-check` reads files **on disk**; IDE squiggles come from Volar's in-memory copy. When they disagree, the script is the authority.
 - An error's reported line is often not where the fix goes. Template errors point at the binding; the cause is usually a declaration elsewhere.
