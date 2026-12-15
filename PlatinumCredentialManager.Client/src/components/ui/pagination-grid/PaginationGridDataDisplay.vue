@@ -39,12 +39,13 @@
     <p>Service Name: {{ credential?.ServiceName }}</p>
     <p>Username: {{ credential?.Username }}</p>
     <p>
-      Password:
+      <label for="password">Password:</label>
       <input
         :type="showPassword ? 'text' : 'password'"
         :id="'password'"
-        v-model="credential?.Password"
+        v-bind:value="credential?.Password"
         readonly
+        autocomplete="off"
       />
       <button @click="showPassword = !showPassword">
         {{ showPassword ? "Hide" : "Show" }} Password
@@ -81,10 +82,10 @@ const router = useRouter();
 const showPassword = ref(false);
 
 const injectedCategoryId = inject(categoryIdKey);
-if (injectedCategoryId == null) {
-  throw new Error("categoryId was not provided");
+let categoryId: number;
+if (injectedCategoryId != null) {
+  categoryId = injectedCategoryId; 
 }
-const categoryId: number = injectedCategoryId;
 
 // When in category
 async function redirectCredential(credentialId: string) {

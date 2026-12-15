@@ -62,6 +62,7 @@ async function categoryLoaderHelper() {
       errorMessage.value = `${extractedData?.title}\n${extractedData?.detail}`
       useToast().error(errorMessage.value);
     }
+    console.log(allCategories);
   } catch (error) {
     console.error("Failed to retrive credential categories", error);
     successfullyLoaded.value = false;
