@@ -35,16 +35,13 @@
     <div class="modal-footer">
     <button
         type="submit"
-        @click="(e) => {
-          e.preventDefault();
-          emit('ok')
-        }"
         :disabled="disableButton"
     >
         OK
     </button>
-    <button @click="(e) => {
-        e.preventDefault();
+    <button
+        type="button" 
+        @click="() => {
         emit('close')
     }">Cancel</button>
     </div>

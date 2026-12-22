@@ -460,7 +460,7 @@ public static class CategoryEndpoints
             await dbContext.SaveChangesAsync();
 
             return Results.NoContent();
-        });
+        }).WithName(GetCategoryEndpointName);
 
         // DELETE a category (DELETE /category/:id)
         // When you delete you must the two things:

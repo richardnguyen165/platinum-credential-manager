@@ -2,7 +2,7 @@
   <!-- helps annimates element appearing and disappearing-->
   <Transition name="modal">
     <div v-if="show" class="modal-background">
-      <Form @submit.prevent="okPasser">
+      <form @submit.prevent="okPasser">
         <div class="modal-container">
           <BaseModalReadArea 
             :rules="rules"
@@ -24,7 +24,6 @@
             v-model:data="data"
             v-model:errorMessage="errorMessage"
             v-model:file="file"
-            @ok="okPasser"
             @close="emit('close')"
           >
             <template #modal-error-message>
@@ -35,7 +34,7 @@
             </template>
           </BaseModalActionArea>
         </div>
-      </Form>
+      </form>
     </div>
   </Transition>
 </template>
@@ -90,7 +89,7 @@ watch(() => show, (newShow) => {
       disableButton.value = inputs[0]['type'] === 'file'
     }
   }
-})
+}, { immediate: true })
 
 function collectData() {
   if (inputs.length > 0 && inputs[0].type === 'select'){
