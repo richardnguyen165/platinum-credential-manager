@@ -19,6 +19,7 @@ export async function getAllCredentials(): Promise<ServiceResult<CredentialDetai
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -41,6 +42,7 @@ export async function getCredential(credId: string | number): Promise<ServiceRes
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -63,6 +65,7 @@ export async function postCredential(newData: CredentialForm): Promise<ServiceRe
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -85,6 +88,7 @@ export async function putCredential(credId: string | number, changedData: Creden
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -107,6 +111,7 @@ export async function deleteCredential(credId: string | number): Promise<Service
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -130,6 +135,7 @@ export async function searchCredential(queryParams: Partial<SearchQuery>): Promi
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -156,6 +162,7 @@ export async function importCredentials(file: File, categoryId: string | number)
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }

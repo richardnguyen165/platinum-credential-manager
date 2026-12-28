@@ -28,7 +28,7 @@ blocked on trust fails with no response headers and no visible error.
 - [ ] Logged-in cold load (hard refresh on a protected route) — no flash of content before the guard resolves
 - [ ] **API stopped, valid session, load a protected route** — lands on `/` with a toast, does *not* redirect-loop
 - [x] Log-Out — session ends; Back does not restore the page
-- [ ] `/garbage-url` — NotFound renders
+- [x] `/garbage-url` — NotFound renders
 - [ ] Browser Back/Forward across protected routes — guard does not double-fire or strand you
 
 Routes under test:
@@ -55,21 +55,21 @@ Routes under test:
 
 ## 3. Categories
 
-- [ ] List renders (`GET /category`)
-- [ ] Create — appears without a manual refresh
-- [ ] Create duplicate name — rejected, message shown
-- [ ] Create empty / whitespace-only name
-- [ ] Create named exactly `Miscallaneous` — rejected server-side
-- [ ] Edit a category name
-- [ ] Delete a category that has credentials — confirm the intended behaviour first, then verify it
-- [ ] Open a single category (`/cred-categories/:category_id`)
+- [x] List renders (`GET /category`)
+- [x] Create — appears without a manual refresh
+- [x] Create duplicate name — rejected, message shown
+- [x] Create empty / whitespace-only name
+- [x] Create named exactly `Miscallaneous` — rejected server-side
+- [x] Edit a category name
+- [x] Delete a category that has credentials — confirm the intended behaviour first, then verify it
+- [x] Open a single category (`/cred-categories/:category_id`)
 - [ ] Hand-type a category id belonging to another user — must not return data
 
 ---
 
 ## 4. The Miscellaneous special case
 
-- [ ] Edit and Delete buttons hidden on it in the UI
+- [x] Edit and Delete buttons hidden on it in the UI
 - [ ] Direct `DELETE /category/{id}` against it is refused server-side as well
 
 Note: the client decides this by comparing the category name against the literal
@@ -81,7 +81,7 @@ client silently stops hiding the buttons — no error, no type failure.
 ## 5. Credentials
 
 - [ ] List within a category
-- [ ] Create — service name, username, password
+- [x] Create — service name, username, password
 - [ ] Create with blank password (the form marks it optional — confirm that is intended)
 - [ ] View a credential (`/cred-categories/:cred_id/:category_id`)
 - [ ] Show/Hide password toggle — both states, and the field stays read-only

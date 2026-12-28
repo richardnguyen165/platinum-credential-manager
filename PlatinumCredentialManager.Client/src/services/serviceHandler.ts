@@ -85,6 +85,7 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
         }
     }
 
+    // If the response is undefined
     if (!response) return { valid: false, data: null }
 
     if (!response.valid){
@@ -96,6 +97,13 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
             detail: problem?.detail,
             extensions: {}
         };
+
+        // Add Validation 400s do not have a details key
+        if (!problem?.detail){
+
+        } else {
+
+        }
 
         if (problem){
             const raw = problem as Partial<ImportProblem>; // Property in ImportProblem, property could become optional 

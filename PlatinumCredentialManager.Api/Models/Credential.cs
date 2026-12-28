@@ -8,8 +8,7 @@ public class Credential
     public int Id { get; set; }
 
     public required string ServiceName { get; set; }
-
-    // TODO: Encrypt Username and Password before storing them in the database (currently saved as plaintext).
+    
     public string Username { get; set; } = "";
 
     public required string Password { get; set; }

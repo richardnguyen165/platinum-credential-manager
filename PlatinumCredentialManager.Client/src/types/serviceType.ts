@@ -3,13 +3,13 @@ import type { CategoryDetail, CredentialDetail, CredentialSearchResult, ExportCa
 export type ErrorData = {
     status: number | undefined,
     title: string | undefined,
-    detail: string | null | undefined,
+    detail: string,
     extensions: Partial<Record<string, number>>
 }
 
 export type ServiceResult<T> = 
     | { valid: true, data: T }
-    | { valid: false, data: ProblemDetails | ValidationProblemDetails | undefined }
+    | { valid: false, status: number, data: ProblemDetails | ValidationProblemDetails | undefined }
 
 export type HandlerResult<T = unknown> = 
     | { valid: true, data: T }

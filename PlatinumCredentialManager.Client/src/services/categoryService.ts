@@ -18,6 +18,7 @@ export async function getCategories(): Promise<ServiceResult<CategoryListItem[]>
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -40,6 +41,7 @@ export async function getCategory(categoryId: string | number): Promise<ServiceR
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -62,6 +64,7 @@ export async function postCategory(newData: CategoryForm): Promise<ServiceResult
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -84,6 +87,7 @@ export async function putCategory(categoryId: string | number, changedData: Cate
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -107,6 +111,7 @@ export async function deleteCategory(categoryId: string | number): Promise<Servi
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -129,6 +134,7 @@ export async function exportCategories(): Promise<ServiceResult<ExportCategory[]
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -156,6 +162,7 @@ export async function importCategories(file: File): Promise<ServiceResult<string
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }

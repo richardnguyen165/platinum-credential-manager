@@ -17,6 +17,7 @@ export async function postNewUser(): Promise<ServiceResult<UserProfile> | undefi
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }
@@ -39,6 +40,7 @@ export async function getUser(): Promise<ServiceResult<UserProfile> | undefined>
             console.log(err.status)
             console.error(err.response);
             return {
+                status: Number(err.status),
                 data: err.response?.data,
                 valid: false
             }

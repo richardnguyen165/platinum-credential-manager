@@ -37,6 +37,8 @@ builder.AddCredsStoreDb();  // Register db context
 
 builder.Services.AddValidation(); // Allows for annotations to work
 
+builder.Services.AddProblemDetails();
+
 // For token services
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
@@ -63,6 +65,12 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build(); // Move this to after the cors and loading dot env
+
+// 500s have an empty body, makes them use problem + json
+app.UseExceptionHandler();
+
+// fixes body-less status codes, gets a problem + json body generated for body-less status codes
+app.UseStatusCodePages();
 
 app.MigrateDb();
 

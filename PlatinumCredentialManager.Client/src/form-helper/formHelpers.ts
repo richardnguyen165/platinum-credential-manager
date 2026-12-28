@@ -74,7 +74,7 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           key: "Username",
           label: "Username",
           type: "text",
-          required: true,
+          required: false,
           value: currentEntries?.Username,
           id: 'username'
         },
@@ -82,7 +82,7 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           key: "Password",
           label: "Password",
           type: "password",
-          required: false,
+          required: true,
           value: currentEntries?.Password,
           id: 'password'
         },
