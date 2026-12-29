@@ -1,11 +1,27 @@
 import type { CategoryDetail, CredentialDetail, CredentialSearchResult, ExportCategory, ProblemDetails, UserProfile, ValidationProblemDetails } from "./responseType.js"
 
-export type ErrorData = {
-    status: number | undefined,
-    title: string | undefined,
-    detail: string,
+export type ErrorData = Extensions | Errors | Regular
+
+export interface Extensions extends SharedErrorData {
+    errorType: 'extensions'
     extensions: Partial<Record<string, number>>
 }
+
+interface Errors extends SharedErrorData {
+    errorType: 'errors'
+    errors: Partial<Record<string, string[]>>
+}
+
+interface Regular extends SharedErrorData {
+    errorType: 'regular'
+}
+
+interface SharedErrorData {
+    status: number,
+    title: string,
+    detail: string,
+}
+
 
 export type ServiceResult<T> = 
     | { valid: true, data: T }

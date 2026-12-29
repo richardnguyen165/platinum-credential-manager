@@ -72,6 +72,7 @@ let allCategories = ref<CategoryListItem[]>([]);
 const categoryId = inject(categoryIdKey, null);
 let canClose = ref(false);
 let allCSVRuleViolationInfo = ref<ImportCSVViolation | undefined>();
+let allValidationRuleViolationInfo = ref<Partial<Record<string, string[]>> | undefined>();
 
 const router = useRouter();
 
@@ -275,6 +276,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
   }
 
   switch (servicePayload.action) {
+    // these 3 are different => errors
     case "create-category":
     case "create-credential":
     case "edit-category":
@@ -282,7 +284,13 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       canClose.value = response.valid;
       if (!response.valid) {
         if (response?.data){
-          errorMessage.value=`${response.data.title}: ${response.data?.detail}`
+          if (response.data.errorType == 'errors'){
+            allValidationRuleViolationInfo.value = response.data.errors;
+            errorMessage.value = 'Please follow the fixes for the inputs.'
+          }
+          else {
+            errorMessage.value=`${response.data.title}: ${response.data?.detail}`
+          }
         } else {
           errorMessage.value="Error: Cannot conduct action";
         }
@@ -291,6 +299,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         toastSuccessHelper(action);
       }
       break;
+    // allCategories and allCredentials are CSV => validation errors
     case "allCategories":
     case "allCredentials":
       response = await serviceHandler(servicePayload);
@@ -298,9 +307,13 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       if (!response.valid) {
         useToast().error("Invalid CSV import!");
         if (response?.data){
-          errorMessage.value=`Please read the following details below to determine fixes to your CSV`;
-          const allErrorCounts = filterImportCSVResponse(servicePayload.action, response.data.extensions);
-          allCSVRuleViolationInfo.value = allErrorCounts;
+          if (response.data.errorType == 'extensions') {
+            errorMessage.value=`Please read the following details below to determine fixes to your CSV`;
+            const allErrorCounts = filterImportCSVResponse(servicePayload.action, response.data.extensions);
+            allCSVRuleViolationInfo.value = allErrorCounts;
+          } else {
+            errorMessage.value=`Error: Cannot conduct action. Please reimport CSV`;
+          }
         } else {
           errorMessage.value=`Error: Cannot conduct action. Please reimport CSV`;
         }

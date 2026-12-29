@@ -26,7 +26,8 @@ const CATEGORY_ERROR_NAMES = [
     "categoryNameTooLong"
 ] as const satisfies readonly (keyof ImportProblem)[];
 
-type ImportExtensions = ErrorData["extensions"];
+// only available in ErrorData with kind 'extensions'
+type ImportExtensions = Extract<ErrorData, { errorType: 'extensions'}>["extensions"];
 type ImportAction = Extract<FormAction, "allCategories" | "allCredentials">;
 type HeaderErrorName = typeof HEADER_ERROR_NAMES[number];
 type RowErrorName = typeof CATEGORY_ERROR_NAMES[number];

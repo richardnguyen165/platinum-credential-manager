@@ -19,7 +19,8 @@ const ERROR_NAMES = [
     "noPassword",
     "passwordTooLong",
     "noCategoryName",
-    "categoryNameTooLong"
+    "categoryNameTooLong",
+    "noCredentials"
 ] as const satisfies readonly (keyof ImportProblem)[];
 // as const, keeps the exact names in the array's type
 // satsifies checks if every name is a real field of ImportProblem
@@ -92,11 +93,10 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
     if (!response.valid){
         const problem = response.data;
 
-        const currentErrorObject: ErrorData = {
-            status: problem?.status,
-            title: problem?.title,
-            detail: problem?.detail ?? "Error",
-            extensions: {}
+        const currentErrorObject = {
+            status: problem.status,
+            title: problem.title,
+            detail: problem?.detail ?? "Fix the highlighted fields.",
         };
 
         let isErrorCounts = false;
@@ -108,16 +108,44 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
         }
 
         if (isErrorCounts){
+            const extensions: Partial<Record<typeof ERROR_NAMES[number], number>> = {}
+
             const raw = problem as Partial<ImportProblem>; // Property in ImportProblem, property could become optional 
             for (const name of ERROR_NAMES){
                 const count = raw[name];
-                if (count !== undefined) currentErrorObject.extensions[name] = count; // meaning that problem does exist
+                if (count !== undefined) extensions[name] = count; // meaning that problem does exist
             }
-            return { valid: false, data: currentErrorObject};
-        } else if ("errors" in problem){
 
+            const fullErrorObject: ErrorData = { ...currentErrorObject, extensions, errorType : 'extensions' }
+
+            return { valid: false, data: fullErrorObject};
+        } else if ("errors" in problem){
+            let errorsObject = problem['errors'];
+
+            const errors: Partial<Record<string, string[]>> = {};
+
+            Object.entries(errorsObject).forEach(([field, fieldProblems]) => {
+                let splitField = field.split(/(?=[A-Z])/).join(" ");
+                let allValidationErrors: string[] = [];
+
+                for (let fieldProblem of fieldProblems){
+                    if (fieldProblem.indexOf(field) !== -1){
+                        allValidationErrors.push(fieldProblem.replaceAll(field, splitField));
+                    } else {
+                        allValidationErrors.push(fieldProblem);
+                    }
+                }
+
+                errors[field] = allValidationErrors;
+            });
+
+            const fullErrorObject: ErrorData = { ...currentErrorObject, errors, errorType : 'errors' }
+
+            return { valid: false, data: fullErrorObject}
         } else {
-            return { valid: false, data: currentErrorObject}
+            const fullErrorObject: ErrorData = { ...currentErrorObject, errorType : 'regular' }
+
+            return { valid: false, data: fullErrorObject}
         }
     }
     else{
