@@ -79,41 +79,46 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
         }
     } catch (err) {
         console.log(err);
+        // Network failure / non-JSON
         return {
             "valid": false,
             "data": null
         }
     }
 
-    // If the response is undefined
-    if (!response) return { valid: false, data: null }
+    // If the response is undefined (network failure / non - json)
+    if (!response || !response.data) return { valid: false, data: null }
 
     if (!response.valid){
-
         const problem = response.data;
+
         const currentErrorObject: ErrorData = {
             status: problem?.status,
             title: problem?.title,
-            detail: problem?.detail,
+            detail: problem?.detail ?? "Error",
             extensions: {}
         };
 
-        // Add Validation 400s do not have a details key
-        if (!problem?.detail){
-
-        } else {
-
+        let isErrorCounts = false;
+        for (const name of ERROR_NAMES){
+            if (name in problem){
+                isErrorCounts = true;
+                break;
+            }
         }
 
-        if (problem){
+        if (isErrorCounts){
             const raw = problem as Partial<ImportProblem>; // Property in ImportProblem, property could become optional 
             for (const name of ERROR_NAMES){
                 const count = raw[name];
-                if (count !== undefined) currentErrorObject.extensions[name] = count; // meaning that problem does not exist
+                if (count !== undefined) currentErrorObject.extensions[name] = count; // meaning that problem does exist
             }
+            return { valid: false, data: currentErrorObject};
+        } else if ("errors" in problem){
+
+        } else {
+            return { valid: false, data: currentErrorObject}
         }
-        
-        return { valid: false, data: currentErrorObject };
     }
     else{
         return {
