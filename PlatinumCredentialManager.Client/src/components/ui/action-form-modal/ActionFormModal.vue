@@ -5,6 +5,7 @@
       :show="show"
       :inputs="allInputs"
       :rules="rules"
+      :validation-rule-violations="allValidationRuleViolationInfo"
       :canClose = "canClose"
       @close="emit('close')"
       @ok="emitHelper"
@@ -72,7 +73,7 @@ let allCategories = ref<CategoryListItem[]>([]);
 const categoryId = inject(categoryIdKey, null);
 let canClose = ref(false);
 let allCSVRuleViolationInfo = ref<ImportCSVViolation | undefined>();
-let allValidationRuleViolationInfo = ref<Partial<Record<string, string[]>> | undefined>();
+let allValidationRuleViolationInfo = ref<Partial<Record<string, string[]>> | {}>({});
 
 const router = useRouter();
 

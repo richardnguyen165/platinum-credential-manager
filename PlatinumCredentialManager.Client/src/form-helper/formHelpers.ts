@@ -68,7 +68,7 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           type: "text",
           required: true,
           value: currentEntries?.ServiceName,
-          id: 'serviceName'
+          id: 'ServiceName'
         },
         {
           key: "Username",
@@ -76,7 +76,7 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           type: "text",
           required: false,
           value: currentEntries?.Username,
-          id: 'username'
+          id: 'Username'
         },
         {
           key: "Password",
@@ -84,7 +84,7 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           type: "password",
           required: true,
           value: currentEntries?.Password,
-          id: 'password'
+          id: 'Password'
         },
   ];
     
@@ -98,18 +98,18 @@ export function inputHelper(action: FormAction, allCategories: CategoryListItem[
           type: "text",
           required: true,
           value: currentEntries?.CategoryName,
-          id: 'categoryName'
+          id: 'CategoryName'
         },
       ];
     case "edit-credential":
       let categoryOptions: Input;
       if (categoryId) {
         categoryOptions = {
-            key: "categoryId",
+            key: "CategoryId",
             label: "Category",
             type: "select",
             value: categoryId,
-            id: 'categoryId',
+            id: 'CategoryId',
               options: allCategories.map((category: CategoryListItem): SelectOption => ({
               label: category.categoryName,
               id: String(category.id),

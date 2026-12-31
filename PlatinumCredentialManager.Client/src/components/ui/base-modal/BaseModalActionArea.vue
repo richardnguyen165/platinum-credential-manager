@@ -1,27 +1,37 @@
 <template>
     <!-- for inputs -->
     <div class="modal-body" v-for="input in inputs" :key="input.key">
-    <label :for="input.key">{{ input.label }}</label>
-    <input
-        v-if="inputs.length > 0 && inputs[0].type !== 'file' && input.type !== 'select'"
-        :type="input.type"
-        :id="input.key"
-        :required="input.required"
-        v-model.trim="data[input.key]"
-    />
-    <select v-else-if="input.type === 'select'" :id="input.key" name="input.key" @change="selectedCategory"> 
-        <option :value="option.id" v-for="option in input.options" :key="option.id" :selected="option.selected">
-        {{ option.label }}
-        </option>
-    </select>
-    <input
-        v-else
-        :type="input.type"
-        :id="input.key"
-        accept=".csv"
-        :required="input.required"
-        @change="(e) => handleFileImport(e)"            
-    />
+        <label :for="input.key">{{ input.label }}</label>
+        <input
+            v-if="inputs.length > 0 && inputs[0].type !== 'file' && input.type !== 'select'"
+            :type="input.type"
+            :id="input.key"
+            :required="input.required"
+            v-model.trim="data[input.key]"
+        />
+        <select v-else-if="input.type === 'select'" :id="input.key" name="input.key" @change="selectedCategory"> 
+            <option :value="option.id" v-for="option in input.options" :key="option.id" :selected="option.selected">
+            {{ option.label }}
+            </option>
+        </select>
+        <input
+            v-else
+            :type="input.type"
+            :id="input.key"
+            accept=".csv"
+            :required="input.required"
+            @change="(e) => handleFileImport(e)"            
+        />
+        <!-- display errors for each input if possible, filter out based on input.key -->
+        <div
+            v-if="validationRuleViolations != undefined && JSON.stringify(validationRuleViolations) !== JSON.stringify({}) && input.key in validationRuleViolations"
+        >
+            <ul>
+                <li v-for="errorMessage in findCorrespondingErrors(input.key)">
+                    {{ errorMessage }}
+                </li>
+            </ul>
+        </div>
     </div>
 
     <div class="modal-error">
@@ -52,14 +62,19 @@ import type { Input } from "@/types/formType.js";
 
 const emit = defineEmits(["ok", "close"]);
 
-const { inputs } = defineProps<{
-    inputs: Input[]
+const { inputs, validationRuleViolations } = defineProps<{
+    inputs: Input[],
+    validationRuleViolations: Partial<Record<string, string[]>>
 }>();
 
 const errorMessage = defineModel<string>('errorMessage');
 const disableButton = defineModel<boolean>('disableButton');
 const file = defineModel<File | null>('file');
 const data = defineModel<Record<string, unknown>>('data', { required: true });
+
+function findCorrespondingErrors(errorKey: string){
+    return validationRuleViolations[errorKey] ?? []
+}
 
 function selectedCategory(e: Event){
   data.value["categoryId"] = Number((e.target as HTMLInputElement).value);

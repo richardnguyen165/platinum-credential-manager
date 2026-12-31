@@ -19,7 +19,8 @@
           </BaseModalReadArea>
 
           <BaseModalActionArea 
-            :inputs="inputs" 
+            :inputs="inputs"
+            :validation-rule-violations="validationRuleViolations"
             v-model:disableButton="disableButton"
             v-model:data="data"
             v-model:errorMessage="errorMessage"
@@ -53,11 +54,12 @@ let file = ref(null);
 let errorMessage = ref("");
 let disableButton = ref(true);
 
-const { show, inputs, rules, canClose } = defineProps<{
+const { show, inputs, rules, canClose, validationRuleViolations } = defineProps<{
   show: boolean,
   inputs: Input[],
   rules: Rule[],
   canClose: boolean
+  validationRuleViolations: Partial<Record<string, string[]>>
 }>();
 
 // Passes up ok and close event
