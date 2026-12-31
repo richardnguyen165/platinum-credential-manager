@@ -290,7 +290,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
             errorMessage.value = 'Please follow the fixes for the inputs.'
           }
           else {
-            errorMessage.value=`${response.data.title}: ${response.data?.detail}`
+            errorMessage.value="Error: Cannot conduct action"
           }
         } else {
           errorMessage.value="Error: Cannot conduct action";
