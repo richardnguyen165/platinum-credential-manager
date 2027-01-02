@@ -8,9 +8,10 @@ import type { CategoryForm } from "@/types/requestType.js";
 export async function getCategories(): Promise<ServiceResult<CategoryListItem[]>  | undefined> {
     try{
         const response: AxiosResponse<CategoryListItem[], any, {}> = await http.get(`/category`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -31,9 +32,10 @@ export async function getCategories(): Promise<ServiceResult<CategoryListItem[]>
 export async function getCategory(categoryId: string | number): Promise<ServiceResult<CategoryDetail> | undefined>{
     try {
         const response: AxiosResponse<CategoryDetail, any, {}>  = await http.get(`/category/${categoryId}`);
-        const { data } = response;
+        const { data, status } = response;
         return {
             data,
+            status,
             valid: true,
         }
     } catch (err) {
@@ -54,9 +56,10 @@ export async function getCategory(categoryId: string | number): Promise<ServiceR
 export async function postCategory(newData: CategoryForm): Promise<ServiceResult<CategoryDetail> | undefined> {
     try {
         const response: AxiosResponse<CategoryDetail, any, {}> = await http.post(`/category`, newData);
-        const { data } = response;
+        const { data, status } = response;
         return {
             data,
+            status,
             valid: true,
         } 
     } catch (err) {
@@ -77,9 +80,10 @@ export async function postCategory(newData: CategoryForm): Promise<ServiceResult
 export async function putCategory(categoryId: string | number, changedData: CategoryForm): Promise<ServiceResult<void> | undefined>{
     try {
         const response: AxiosResponse<any, any, {}> = await http.put(`/category/${categoryId}`, changedData);
-        const { data } = response;
+        const { data, status } = response;
         return {
             data,
+            status,
             valid: true
         }
     } catch (err) {
@@ -101,9 +105,10 @@ export async function putCategory(categoryId: string | number, changedData: Cate
 export async function deleteCategory(categoryId: string | number): Promise<ServiceResult<void> | undefined> {
     try {
         const response: AxiosResponse<any, any, {}> = await http.delete(`/category/${categoryId}`);
-        const { data } = response;
+        const { data, status } = response;
         return {
             data,
+            status,
             valid: true
         }
     } catch (err) {
@@ -124,9 +129,10 @@ export async function deleteCategory(categoryId: string | number): Promise<Servi
 export async function exportCategories(): Promise<ServiceResult<ExportCategory[]> | undefined>{
     try {
         const response: AxiosResponse<any, any, {}> = await http.get('/category/export');
-        const { data } = response;
+        const { data, status } = response;
         return {
             data,
+            status,
             valid: true
         }
     } catch (err) {
@@ -151,10 +157,11 @@ export async function importCategories(file: File): Promise<ServiceResult<string
         bodyFormData.append('file', file);
 
         const response: AxiosResponse<string, any, {}> = await sendingForm.post("/category/import",  bodyFormData);
-        const { data } = response;
+        const { data, status } = response;
 
         return {
             data,
+            status,
             valid: true
         }
     } catch (err) {

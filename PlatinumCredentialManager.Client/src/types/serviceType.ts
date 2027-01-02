@@ -24,7 +24,7 @@ interface SharedErrorData {
 
 
 export type ServiceResult<T> = 
-    | { valid: true, data: T }
+    | { valid: true, status: number, data: T }
     | { valid: false, status: number, data: ProblemDetails | ValidationProblemDetails | undefined }
 
 export type HandlerResult<T = unknown> = 

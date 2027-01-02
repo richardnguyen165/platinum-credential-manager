@@ -1,0 +1,10 @@
+Category Name,Service Name,Username,Password
+Productivity,Airtable,rich_air,pw1
+Productivity,Basecamp,rich_base,pw2
+Productivity,Calendly,rich_cal,pw3
+Design Tools,Dribbble,rich_dri,pw4
+Design Tools,Evernote,rich_ever,pw5
+Design Tools,Figma,rich_fig,pw6
+DevOps,Grafana,rich_graf,pw7
+DevOps,Heroku,,pw8
+DevOps,Intercom,rich_int,

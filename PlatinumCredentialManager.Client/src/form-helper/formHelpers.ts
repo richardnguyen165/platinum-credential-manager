@@ -49,14 +49,17 @@ const RULES: Partial<Record<FormAction, Rule[]>> = {
 }
 
 export function titleHelper(action: FormAction): string {
+  if (action == null) return "";
   return TITLES[action] ?? "";
 }
 
 export function descriptionHelper(action: FormAction): string {
+  if (action == null) return "";
   return DESCRIPTIONS[action] ?? "";
 }
 
 export function ruleHelper(action: FormAction): Rule[] {
+  if (action == null) return [];
   return RULES[action] ?? [];
 }
 

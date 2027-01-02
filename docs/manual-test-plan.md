@@ -10,9 +10,9 @@ in this app render nothing at all on screen.
 
 ## 0. Preconditions
 
-- [ ] Keycloak up (`docker compose ps`), reachable at `https://localhost:8443`
-- [ ] API running on `https://localhost:7032`
-- [ ] Client running on `https://localhost:5173`
+- [x] Keycloak up (`docker compose ps`), reachable at `https://localhost:8443`
+- [x] API running on `https://localhost:7032`
+- [x] Client running on `https://localhost:5173`
 - [ ] All three certificates accepted in the browser under test
 - [ ] Devtools open, Console and Network tabs
 
@@ -80,13 +80,13 @@ client silently stops hiding the buttons — no error, no type failure.
 
 ## 5. Credentials
 
-- [ ] List within a category
+- [x] List within a category
 - [x] Create — service name, username, password
-- [ ] Create with blank password (the form marks it optional — confirm that is intended)
-- [ ] View a credential (`/cred-categories/:cred_id/:category_id`)
-- [ ] Show/Hide password toggle — both states, and the field stays read-only
+- [x] Create with blank username (the form marks it optional — confirm that is intended)
+- [x] View a credential (`/cred-categories/:cred_id/:category_id`)
+- [x] Show/Hide password toggle — both states, and the field stays read-only
 - [ ] Edit a credential in place
-- [ ] **Edit a credential and change its category** — navigates to the new category's URL and preserves the query string
+- [x] **Edit a credential and change its category** — navigates to the new category's URL and preserves the query string
 - [ ] Delete a credential
 - [ ] Hand-type a credential id belonging to another user
 
@@ -117,11 +117,11 @@ client silently stops hiding the buttons — no error, no type failure.
 
 ## 8. CSV export
 
-- [ ] Export from the categories grid
-- [ ] Export from a single category
-- [ ] Export from search results
-- [ ] Export with zero rows
-- [ ] Open the file — commas, quotes and accented characters in a service name survive
+- [x] Export from the categories grid
+- [x] Export from a single category
+- [x] Export from search results
+- [x] Export with zero rows
+- [x] Open the file — commas, quotes and accented characters in a service name survive
 
 ---
 

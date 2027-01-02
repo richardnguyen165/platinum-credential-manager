@@ -88,7 +88,10 @@ export async function serviceHandler(serviceCall: ServiceCall): Promise<HandlerR
     }
 
     // If the response is undefined (network failure / non - json)
-    if (!response || !response.data) return { valid: false, data: null }
+    if (!response || !response.data){
+        if (response?.status === 204) return { valid: true, data: null }
+        return { valid: false, data: null } 
+    }
 
     if (!response.valid){
         const problem = response.data;

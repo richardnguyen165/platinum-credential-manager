@@ -16,7 +16,7 @@
       @rerun="credentialLoaderHelper"
     />
     <ActionFormModal
-      v-if="action != undefined"
+      v-if="showModal && action != undefined"
       :show="showModal"
       :action="action"
       :currentEntries="currentEntries"

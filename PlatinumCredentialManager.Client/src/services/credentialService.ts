@@ -9,9 +9,10 @@ import type { CredentialForm, SearchQuery } from "@/types/requestType.js";
 export async function getAllCredentials(): Promise<ServiceResult<CredentialDetail[]> | undefined> {
     try{
         const response: AxiosResponse<CredentialDetail[], any, {}> = await http.get(`/creds`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -32,9 +33,10 @@ export async function getAllCredentials(): Promise<ServiceResult<CredentialDetai
 export async function getCredential(credId: string | number): Promise<ServiceResult<CredentialDetail> | undefined>{
     try{
         const response: AxiosResponse<CredentialDetail, any, {}> = await http.get(`/creds/${credId}`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -55,9 +57,10 @@ export async function getCredential(credId: string | number): Promise<ServiceRes
 export async function postCredential(newData: CredentialForm): Promise<ServiceResult<CredentialDetail> | undefined>{
     try{
         const response: AxiosResponse<CredentialDetail, any, {}> = await http.post(`/creds`, newData);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -78,9 +81,10 @@ export async function postCredential(newData: CredentialForm): Promise<ServiceRe
 export async function putCredential(credId: string | number, changedData: CredentialForm): Promise<ServiceResult<void> | undefined>{
     try{
         const response: AxiosResponse<void, any, {}> = await http.put(`/creds/${credId}`, changedData);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -101,9 +105,10 @@ export async function putCredential(credId: string | number, changedData: Creden
 export async function deleteCredential(credId: string | number): Promise<ServiceResult<void> | undefined>{
     try {
         const response: AxiosResponse<void, any, {}> = await http.delete(`/creds/${credId}`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -125,9 +130,10 @@ export async function deleteCredential(credId: string | number): Promise<Service
 export async function searchCredential(queryParams: Partial<SearchQuery>): Promise<ServiceResult<CredentialSearchResult[]> | undefined>{
     try {
         const response: AxiosResponse<CredentialSearchResult[], any, {}> = await http.get(`/creds/search`, { params: queryParams });
-        const { data } = response; 
+        const { data, status } = response; 
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -152,9 +158,10 @@ export async function importCredentials(file: File, categoryId: string | number)
         bodyFormData.append('file', file);
 
         const response: AxiosResponse<string, any, {}> = await sendingForm.post(`/creds/import/${categoryId}`, bodyFormData);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {

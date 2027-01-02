@@ -7,9 +7,10 @@ export async function postNewUser(): Promise<ServiceResult<UserProfile> | undefi
     // Logic of no try and catch block, let the calling parent throw it
     try{
         const response: AxiosResponse<UserProfile, any, {}> = await http.post(`/user/me`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {
@@ -30,9 +31,10 @@ export async function postNewUser(): Promise<ServiceResult<UserProfile> | undefi
 export async function getUser(): Promise<ServiceResult<UserProfile> | undefined>{
     try{
         const response: AxiosResponse<UserProfile, any, {}> = await http.get(`/user/me`);
-        const { data } = response;  
+        const { data, status } = response;  
         return {
             data,
+            status,
             valid: true,
         };
     } catch (err) {

@@ -85,7 +85,7 @@ const rules = computed(() => ruleHelper(action));
 
 watch(() => show, async () => {
   errorMessage.value = "";
-  if (action === 'edit-credential'){
+  if (show && action === 'edit-credential'){
     const response = await getCategories();
     if (response == null) {
       allCategories.value = [];
@@ -99,7 +99,7 @@ watch(() => show, async () => {
   } else {
     allCategories.value = [];
   }
-})
+}, { immediate: true });
 
 async function emitHelper(payload:  CredentialForm | CategoryForm | File | Record<string, unknown>, id: number | null) {
 
@@ -139,38 +139,7 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
         return;
       }
 
-      response = await serviceHandler(servicePayload);
-      canClose.value = response.valid;
-      if (!response.valid) {
-        if (response?.data){
-          errorMessage.value=`${response.data.title}: ${response.data.detail}`
-        }
-        else {
-          errorMessage.value = 'Error: Cannot conduct action.'
-        }
-        useToast().error(errorMessage.value);
-      }
-
-      if (canClose.value) {
-        if (servicePayload.payload.data.categoryId !== categoryId){
-          toastSuccessHelper(action);
-          if (query){
-            router.push({
-              path: credentialPath(
-                id,
-                servicePayload.payload.data.categoryId
-              ),
-              query: parsePayload(query)
-            });
-          } else{
-            router.replace(credentialPath(id, servicePayload.payload.data.categoryId));
-          }
-        } else {
-          emit("rerun");
-        }
-      }
-
-      return;
+      break;
     case "allCredentials":
       if (id == undefined) return;
 
@@ -277,12 +246,13 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
   }
 
   switch (servicePayload.action) {
-    // these 3 are different => errors
     case "create-category":
     case "create-credential":
     case "edit-category":
+    case "edit-credential":
       response = await serviceHandler(servicePayload);
       canClose.value = response.valid;
+      console.log(response);
       if (!response.valid) {
         if (response?.data){
           if (response.data.errorType == 'errors'){
@@ -328,7 +298,30 @@ async function emitHelper(payload:  CredentialForm | CategoryForm | File | Recor
       return
   }
 
-  if (canClose.value) emit("rerun");
+  if (servicePayload.action === "edit-credential"){
+    if (canClose.value) {
+      if (id == undefined){
+        router.replace(categoryPath(servicePayload.payload.data.categoryId));
+      }
+      else if (servicePayload.payload.data.categoryId !== categoryId){
+        if (query){
+          router.push({
+            path: credentialPath(
+              id,
+              servicePayload.payload.data.categoryId
+            ),
+            query: parsePayload(query)
+          });
+        } else{
+          router.replace(credentialPath(id, servicePayload.payload.data.categoryId));
+        }
+      } else {
+        emit("rerun");
+      }
+    }
+  }
+
+  else if (canClose.value) emit("rerun");
 }
 
 function toastSuccessHelper(action: FormAction) {

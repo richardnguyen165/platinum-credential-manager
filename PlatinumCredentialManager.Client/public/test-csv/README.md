@@ -7,6 +7,24 @@ Two import modes, two sets of files:
 | `*/credential/` | Import into one category | `Service Name,Username,Password` |
 | `*/category/` | Import into any category | `Category Name,Service Name,Username,Password` |
 
+## Database state these files assume
+
+Written against the seeded test database: 9 categories, 19 credentials, all owned by the
+Keycloak-backed user. Reseed before a full pass if you have been editing data by hand.
+
+Seeded categories: `Miscallaneous`, `Banking`, `Banking Personal`, `banking offshore`,
+`Social Media`, `Work Email`, `Email Archive`, `Empty Category`, `Café & Co, "Bistro"`.
+
+- **Credential-mode imports: target `Empty Category`.** It is seeded with no credentials on
+  purpose. No valid credential file collides with a seeded service name, so any category
+  works, but an empty one keeps the counts easy to read.
+- **`Banking` already exists**, so category files naming it merge into the seeded category
+  instead of creating one. Affects `valid-basic`, `valid-blank-username`,
+  `valid-blank-lines-skipped`, `valid-crlf-line-endings`, `valid-max-length-100`,
+  `valid-merge-into-existing-category`, `valid-no-trailing-newline`, `valid-utf8-bom`.
+- No valid file duplicates a seeded `(category, service)` pair, and no two valid files
+  collide with each other, so a whole folder can be imported in one pass.
+
 ## How to read the expected results
 
 - **VALID** = HTTP 200 and the success toast. Rows are created.
@@ -73,15 +91,18 @@ All valid credential files use different service names, so you can import every 
 | invalid-row-trailing-comma-no-password | `noPassword=1` (3 fields present, last is empty, so not a "missing column") |
 | invalid-malformed-unclosed-quote | OBSERVE. Either a 400 with `missingRowEntryError=1`, or a 500 parse error. Check that the UI shows something sensible |
 | invalid-multiple-errors | `noServiceName=1`, `noPassword=2`, `duplicateServiceName=1`, `missingRowEntryError=1`, `tooManyRowEntriesError=1`, `serviceNameTooLong=1` |
+| invalid-partially-valid | `noPassword=1`. 8 good rows, 1 bad row last. THE point of this file: confirm none of the 8 are committed |
+| invalid-duplicate-against-seeded | `duplicateServiceName=1`. Import into **Banking**; collides with the seeded `Chase Checking` |
 
 ## Valid files: category import
 
 | File | Expected |
 |---|---|
-| valid-basic | VALID. Creates categories Social (2) and Banking (1) |
+| valid-basic | VALID. Creates Social (2). `Banking` already exists in the seed, so `Chase` merges into it (1 new) |
 | valid-single-row | VALID. Creates Shopping (1) |
 | valid-blank-username | VALID, 2 credentials with no username |
-| valid-merge-into-existing-category | Import AFTER valid-basic. VALID. Adds to the existing Social (2 new) and Banking (1 new). No duplicate categories are created |
+| valid-merge-into-existing-category | Import AFTER valid-basic, which creates Social. VALID. Adds to Social (2 new) and to the seeded Banking (1 new). No duplicate categories are created |
+| valid-merge-into-seeded-categories | VALID. Merges straight into three seeded categories — Banking, Social Media, Email Archive — with no prior import. Third row has a blank username |
 | valid-same-service-different-categories | VALID. Same service name (`Dropbox`) in 3 different categories is allowed |
 | valid-max-length-100 | VALID. 4 credentials, each with one 100-char field (category, service, username, password) |
 | valid-new-category-gaming | VALID. Creates Gaming (4) |
@@ -134,11 +155,22 @@ All valid credential files use different service names, so you can import every 
 | invalid-row-trailing-comma-no-password | `noPassword=1` |
 | invalid-malformed-unclosed-quote | OBSERVE. Same as the credential version |
 | invalid-multiple-errors | `noCategoryName=1`, `duplicateServiceName=1`, `noServiceName=1`, `noPassword=1`, `missingRowEntryError=1`, `tooManyRowEntriesError=1`, `categoryNameTooLong=1` |
+| invalid-partially-valid | `noPassword=1`. 8 good rows across 3 new categories, 1 bad row last. Confirm neither the rows NOR the categories are created |
+| invalid-duplicate-against-seeded | `duplicateServiceName=1`. Collides with the seeded `Banking` / `Chase Checking` |
+
+## Non-CSV files
+
+In `non-csv/`. Both need "All files" in the picker, since the input sets `accept=".csv"`.
+
+| File | Expected |
+|---|---|
+| not-a-csv.txt | OBSERVE. Plain prose, no header. A wrong extension the picker would normally hide |
+| image-renamed-as.csv | OBSERVE. A real PNG with a `.csv` name, so extension checks pass and content checks must catch it. Watch for a 500 rather than a 400 |
 
 ## Cases that need database state (no file of their own)
 
-- **Duplicate against existing data (credential import):** import `valid-basic`, then import it again into the same category. Expect `duplicateServiceName=3`.
-- **Duplicate against existing data (category import):** same idea, expect `duplicateServiceName=3`.
+- **Duplicate against existing data (credential import):** use `invalid-duplicate-against-seeded` against **Banking**, or import `valid-basic` twice into the same category for `duplicateServiceName=3`.
+- **Duplicate against existing data (category import):** use `invalid-duplicate-against-seeded`, or import `valid-basic` twice for `duplicateServiceName=3`.
 - **Category scope:** import credential `valid-basic` into category A, then into category B. The second should succeed, because duplicate checks are per category.
 - **Rollback on rejection:** import `invalid-multiple-errors`, then check no rows or categories were created, including the one valid row.
 - **Account isolation:** an import by user 1 must not collide with user 2's data.

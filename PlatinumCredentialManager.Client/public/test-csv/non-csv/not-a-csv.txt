@@ -1,0 +1,7 @@
+This is not a CSV file.
+
+It is plain prose with no delimiters, no header row and no columns.
+The import should reject it at the file level rather than trying to parse it.
+
+Pick this file by switching the file dialog to "All files", since the input
+carries accept=".csv" and will hide it by default.
